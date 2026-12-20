@@ -1,0 +1,16 @@
+{
+  "name": "Grand Theft House VI",
+  "short_name": "GTH VI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#100f18",
+  "theme_color": "#100f18",
+  "description": "Das Haushalts-Missionsspiel im Vice-City-Stil",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

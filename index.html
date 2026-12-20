@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111018">\n<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GTH VI">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta name="description" content="Grand Theft House VI – das Haushalts-Missionsspiel">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Grand Theft House VI</title>
+<style>
+:root{--bg:#100f18;--panel:#1b1926;--panel2:#242132;--pink:#ff4d9d;--cyan:#55e6e0;--lime:#b8f36b;--muted:#aaa5ba;--line:#393448}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#51234e 0,transparent 42%),radial-gradient(ellipse at -10% 35%,#153b43 0,transparent 38%),var(--bg);color:#fff;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;max-width:760px;margin:auto}.eyebrow{letter-spacing:.18em;color:var(--cyan);font-size:11px;font-weight:800}.brand{font-size:clamp(28px,8vw,42px);font-weight:1000;line-height:.98;letter-spacing:-.06em;margin:8px 0}.brand span{color:var(--pink)}.sub{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 40px}.hero{background:linear-gradient(120deg,#38203f,#172d39 70%,#1b2431);border:1px solid #63415f;border-radius:20px;padding:17px;margin:10px 0 14px;box-shadow:0 12px 35px #0006}.hero h2{margin:0 0 5px;font-size:19px}.hero p{margin:0;color:#ddd5e8;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat,.card{background:linear-gradient(145deg,var(--panel),#171622);border:1px solid var(--line);border-radius:16px;padding:13px}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;font-weight:800}.stat strong{font-size:23px;display:block;margin-top:3px}.stat .xp{color:var(--lime)}.stat .cash{color:var(--cyan)}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.sectionhead h3{margin:0;font-size:17px}.pill{font-size:10px;color:var(--cyan);border:1px solid #397f7d;border-radius:30px;padding:5px 8px;font-weight:800}
+.progress{height:9px;background:#393448;border-radius:20px;overflow:hidden;margin-top:10px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));width:0}
+.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 9px}.filters button,.btn{border:1px solid var(--line);background:var(--panel2);color:white;border-radius:30px;padding:9px 12px;font-weight:700;white-space:nowrap}.filters button.active{background:var(--pink);border-color:var(--pink);color:#190d18}
+.mission{display:flex;gap:11px;align-items:flex-start;margin:9px 0;padding:13px}.mission input{width:22px;height:22px;accent-color:#b8f36b;margin:2px 0 0}.mission .details{flex:1;min-width:0}.mission h4{margin:0;font-size:14px}.mission p{margin:5px 0;color:var(--muted);font-size:12px;line-height:1.4}.meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:10px;color:var(--muted)}.reward{color:var(--lime);font-weight:900;margin-left:auto}.tag{border-radius:20px;background:#302c40;padding:3px 7px}.tag.boss{background:#57263d;color:#ff9ac4}.done{opacity:.52}.done h4{text-decoration:line-through}
+.btn{cursor:pointer;background:linear-gradient(90deg,#ff4d9d,#b43e9c);border:0;color:#fff;padding:12px 15px}.btn.secondary{background:#282538;border:1px solid var(--line)}.row{display:flex;gap:8px;flex-wrap:wrap}.card{margin-top:10px}.rewardrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.rewardrow:last-child{border:0}.muted{color:var(--muted)}footer{text-align:center;color:#817b91;font-size:11px;padding:24px 10px}
+input[type=text],input[type=number]{background:#100f18;border:1px solid var(--line);border-radius:10px;padding:11px;color:white;width:100%;margin:5px 0 10px}
+label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#29243a;border:1px solid #65516d;padding:11px 16px;border-radius:12px;box-shadow:0 8px 25px #0008;display:none;z-index:5}
+@media(min-width:600px){main{padding-left:20px;padding-right:20px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">VICE CITY • HOME DISTRICT</div>
+ <div class="brand">GRAND THEFT<br><span>HOUSE VI</span></div>
+ <div class="sub">Dein Zuhause. Deine Crew. Deine Missionen.</div>
+</header>
+<main>
+ <section class="hero"><h2>„Die Stadt schläft nicht. Der Haushalt auch nicht.“</h2><p>Boss, die Küche braucht dich. Die Wäsche plant einen Aufstand. Übernimm das Revier und kassiere XP.</p></section>
+ <div class="stats">
+  <div class="stat"><small>ERFAHRUNG</small><strong class="xp" id="xp">0 XP</strong></div>
+  <div class="stat"><small>RANG</small><strong id="level" style="font-size:17px">Street Rookie</strong></div>
+  <div class="stat"><small>VIRTUELLE KOHLE</small><strong class="cash" id="cash">$0</strong></div>
+ </div>
+ <div class="muted" id="nextLevel">Noch 300 XP bis Dishwasher</div><div class="progress"><i id="bar"></i></div>
+ <div class="sectionhead"><h3>🎯 Missionsboard</h3><span class="pill" id="count">0 / 14 erledigt</span></div>
+ <div class="filters" id="filters"></div>
+ <div id="missions"></div>
+ <div class="sectionhead"><h3>🏆 Belohnungen</h3><span class="pill">DEALER'S CHOICE</span></div>
+ <section class="card">
+  <div class="rewardrow"><span>300 XP · Lieblingssnack</span><b>ROOKIE DEAL</b></div>
+  <div class="rewardrow"><span>700 XP · Eine Stunde Gaming</span><b>STREET DEAL</b></div>
+  <div class="rewardrow"><span>1.200 XP · Lieblingsessen</span><b>VIP DEAL</b></div>
+  <div class="rewardrow"><span>1.800 XP · Freier Abend</span><b>HIGH ROLLER</b></div>
+  <div class="rewardrow"><span>2.500 XP · Überraschung</span><b>BOSS DEAL</b></div>
+  <div class="rewardrow"><span>3.500 XP · Boss-Level-Belohnung</span><b>LEGEND</b></div>
+ </section>
+ <div class="sectionhead"><h3>📡 Zufallsereignis</h3><span class="pill">RADIO VICE CITY</span></div>
+ <section class="card">
+  <p id="event" style="margin-top:0">„Boss, wir haben einen Notfall. Die Küche ist außer Kontrolle!“</p>
+  <button class="btn" onclick="newEvent()">Neuen Funkspruch empfangen</button>
+ </section>
+ <div class="sectionhead"><h3>⚙️ Spielstand</h3></div>
+ <section class="card">
+  <p class="muted" style="font-size:12px">Der Fortschritt wird auf diesem Gerät gespeichert. Für ein gemeinsames Konto auf mehreren Handys wäre später eine Online-Version nötig.</p>
+  <div class="row"><button class="btn secondary" onclick="exportSave()">Spielstand exportieren</button><button class="btn secondary" onclick="resetGame()">Neuen Spieltag starten</button></div>
+ </section>
+ <footer>GRAND THEFT HOUSE VI · HOME DISTRICT<br>Keine halben Sachen, Gangster. 😎</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const missions=[
+[1,"Kitchen District","Dishwasher Heist","Spülmaschine ausräumen und wieder einräumen. Keine Beweise zurücklassen.",100,"Leicht"],
+[2,"Kitchen District","Operation Clean Counter","Arbeitsflächen, Herd und Spüle reinigen.",120,"Mittel"],
+[3,"Kitchen District","Trash Run","Müll und Biomüll entsorgen, neue Beutel einsetzen.",70,"Leicht"],
+[4,"Living District","Dusty Business","Alle Möbel und Oberflächen abstauben.",120,"Mittel"],
+[5,"Living District","Vacuum Warfare","Alle Zimmer gründlich saugen.",150,"Mittel"],
+[6,"Living District","Operation Laundry","Wäsche waschen, aufhängen und trockene Wäsche zusammenlegen.",180,"Mittel"],
+[7,"San Andreas Spa","Bathroom Takeover","Waschbecken, Spiegel und Toilette reinigen.",150,"Mittel"],
+[8,"San Andreas Spa","Shower Power","Dusche oder Badewanne gründlich reinigen.",150,"Mittel"],
+[9,"Terrace Territory","Patio Protection","Terrassenmöbel abwischen und ordentlich aufstellen.",100,"Leicht"],
+[10,"Terrace Territory","Weed Dealer","Unkraut aus Töpfen und Beeten entfernen.",120,"Mittel"],
+[11,"Terrace Territory","Outdoor Empire","Terrasse fegen und Außenbereich aufräumen.",120,"Mittel"],
+[12,"Special Operations","The Grocery Run","Einkauf erledigen und Lebensmittel ordentlich verstauen.",150,"Mittel"],
+[13,"Special Operations","The Forgotten Corner","Eine vergessene Ecke im Haus komplett aufräumen.",200,"Schwer"],
+[14,"Special Operations","Final Boss: Deep Clean","Einen kompletten Bereich von oben bis unten gründlich reinigen.",350,"Boss"]
+];
+const categories=["Alle","Kitchen District","Living District","San Andreas Spa","Terrace Territory","Special Operations"];
+const levels=[["Street Rookie",0],["Dishwasher",300],["House Hustler",700],["Vice City Soldier",1200],["Cleaning Specialist",1800],["Underworld Boss",2500],["Vice City Legend",3500]];
+let state=JSON.parse(localStorage.getItem("gth6")||'{"done":[],"cash":0}'),filter="Alle";
+function save(){localStorage.setItem("gth6",JSON.stringify(state));render()}
+function total(){return missions.filter(m=>state.done.includes(m[0])).reduce((a,m)=>a+m[4],0)}
+function currentLevel(x){return [...levels].reverse().find(l=>x>=l[1])}
+function render(){
+ let x=total(),l=currentLevel(x),next=levels.find(a=>a[1]>x);
+ document.getElementById("xp").textContent=x+" XP";document.getElementById("level").textContent=l[0];document.getElementById("cash").textContent="$"+(state.cash||0);
+ document.getElementById("nextLevel").textContent=next?(next[1]-x)+" XP bis "+next[0]:"Höchster Rang erreicht!";
+ document.getElementById("bar").style.width=(next?Math.min(100,(x-l[1])/(next[1]-l[1])*100):100)+"%";
+ document.getElementById("count").textContent=state.done.length+" / "+missions.length+" erledigt";
+ document.getElementById("filters").innerHTML=categories.map(c=>`<button class="${filter===c?'active':''}" onclick="setFilter('${c}')">${c}</button>`).join("");
+ document.getElementById("missions").innerHTML=missions.filter(m=>filter==="Alle"||m[1]===filter).map(m=>`<article class="card mission ${state.done.includes(m[0])?'done':''}"><input type="checkbox" ${state.done.includes(m[0])?'checked':''} onchange="toggle(${m[0]})" aria-label="Mission erledigt"><div class="details"><h4>${m[2]}</h4><p>${m[3]}</p><div class="meta"><span class="tag">${m[1]}</span><span class="tag ${m[5]==='Boss'?'boss':''}">${m[5]}</span><span class="reward">+${m[4]} XP</span></div></div></article>`).join("");
+}
+function setFilter(c){filter=c;render()}
+function toggle(id){if(state.done.includes(id)){state.done=state.done.filter(x=>x!==id);toast("Mission zurückgesetzt.")}else{state.done.push(id);let m=missions.find(x=>x[0]===id);state.cash=(state.cash||0)+Math.round(m[4]/10);toast("Mission abgeschlossen! +"+m[4]+" XP. Saubere Arbeit, Boss.");}save()}
+function toast(t){let e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2400)}
+const events=["„POLICE RAID! Die Küche muss sauber sein, bevor die Nachbarn Verdacht schöpfen.“","„DOUBLE XP! Heute bringen alle Terrassenmissionen doppelte Anerkennung.“","„WANTED LEVEL 3! Überall liegen Sachen herum. Bring sie zurück an ihren Platz.“","„SUPPLY RUN! Toilettenpapier und Spülmittel sind knapp. Besorg Nachschub.“","„THE NEIGHBOURHOOD! Besuch ist im Anmarsch. Mach den Eingangsbereich vorzeigbar.“","„BOSS, die Wäsche hat Verstärkung gerufen. Greif ein!“"];
+function newEvent(){document.getElementById("event").textContent=events[Math.floor(Math.random()*events.length)]}
+function resetGame(){if(confirm("Wirklich einen neuen Spieltag starten? Dein aktueller Fortschritt wird zurückgesetzt.")){state={done:[],cash:0};save();toast("Neuer Spieltag gestartet.")}}
+function exportSave(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gth6-spielstand.json";a.click();URL.revokeObjectURL(a.href)}
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
