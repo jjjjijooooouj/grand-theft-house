@@ -40,6 +40,7 @@ label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:5
 .photo-preview{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:11px;margin-top:10px;border:1px solid #51445d}
 .photo-caption{font-size:13px;margin:7px 0 0;color:#f5d6e8}
 .photo-note{font-size:10px;color:var(--muted);margin:5px 0 0}
+.heist-panel{margin:14px 0;padding:16px;border:1px solid #a34b85;border-radius:17px;background:linear-gradient(130deg,#39203d,#202c3b)}.heist-panel h3{margin:0 0 6px}.heist-panel p{margin:5px 0 12px;color:#e3d8e8;font-size:13px}.heist-panel .btn{width:100%;white-space:normal}.archive-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.archive-item:last-child{border:0}
 @media(min-width:600px){main{padding-left:20px;padding-right:20px}.stats{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -72,14 +73,16 @@ label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:5
   <div class="stat"><small>RANG</small><strong id="level" style="font-size:17px">Street Rookie</strong></div>
  </div>
  <div class="muted" id="nextLevel">Noch 300 XP bis Dishwasher</div><div class="progress"><i id="bar"></i></div>
- <div class="sectionhead"><h3>🎯 Missionsboard</h3><span class="pill" id="count">0 / 14 erledigt</span></div>
+ <div class="sectionhead"><h3>🎯 Missionsboard</h3><div class="row"><span class="pill" id="currentHeist">HEIST #001</span><span class="pill" id="count">0 / 14 erledigt</span></div></div>
  <div class="filters" id="filters"></div><div id="missions"></div>
+ <div id="heistCompletion"></div>
+ <div class="sectionhead"><h3>🗂️ Heist-Archiv</h3><span class="pill" id="heistCount">0 frühere Heists</span></div><section class="card" id="heistArchive"><p class="muted" style="font-size:12px">Hier bleiben abgeschlossene Heists und ihre Beweisfotos vermerkt.</p></section>
  <div class="sectionhead"><h3>💬 Tagesfeedback</h3><span class="pill">RADIO DER REALITÄT</span></div>
  <section class="card feedback" aria-live="polite"><div class="muted" id="feedbackLevel">Noch kein Einsatz verbucht</div><h3 id="feedbackTitle">Jede Mission zählt.</h3><p id="feedbackText">Der Haushalt ist Teamarbeit. Fang klein an – und übernimm Verantwortung, ohne dass jemand dich daran erinnern muss. ❤️</p></section>
  <div class="sectionhead"><h3>📡 Zufallsereignis</h3><span class="pill">RADIO VICE CITY</span></div>
  <section class="card"><p id="event" style="margin-top:0">„Boss, wir haben einen Notfall. Die Küche ist außer Kontrolle!“</p><button class="btn" onclick="newEvent()">Neuen Funkspruch empfangen</button></section>
  <div class="sectionhead"><h3>⚙️ Spielstand</h3></div>
- <section class="card"><p class="muted" style="font-size:12px">Euer Spielstand wird online gespeichert und auf beiden Handys geteilt.</p><p id="syncStatus" class="muted" style="font-size:12px">☁️ Verbindung wird hergestellt …</p><div class="row"><button class="btn secondary" onclick="exportSave()">Spielstand exportieren</button><button class="btn secondary" onclick="resetGame()">Neuen Spieltag starten</button></div></section>
+ <section class="card"><p class="muted" style="font-size:12px">Euer Spielstand wird online gespeichert und auf beiden Handys geteilt.</p><p id="syncStatus" class="muted" style="font-size:12px">☁️ Verbindung wird hergestellt …</p><div class="row"><button class="btn secondary" onclick="exportSave()">Spielstand exportieren</button></div></section>
  <button class="btn secondary" id="logoutBtn" onclick="logout()">Abmelden</button>
  <footer>GRAND THEFT HOUSE VI · HOME DISTRICT<br>Gemeinsamer Haushalt. Gemeinsame Verantwortung. 😎</footer>
 </main>
@@ -103,9 +106,7 @@ const missions=[
 ];
 const categories=["Alle","Kitchen District","Living District","San Andreas Spa","Terrace Territory","Special Operations"];
 const levels=[["Street Rookie",0],["Dishwasher",300],["House Hustler",700],["Vice City Soldier",1200],["Cleaning Specialist",1800],["Underworld Boss",2500],["Vice City Legend",3500]];
-let state=JSON.parse(localStorage.getItem("gth6")||'{"done":[],"photos":[]}'),filter="Alle";
-if(!Array.isArray(state.done))state.done=[];
-if(!Array.isArray(state.photos))state.photos=[];
+let state=normalizeGameState(JSON.parse(localStorage.getItem("gth6")||'{"done":[],"photos":[]}')),filter="Alle";
 const SUPABASE_URL="https://hiprbvxxkoqdwruofiyd.supabase.co";
 const SUPABASE_KEY="sb_publishable_jXibnhiBF7lZmLPJuAEGsA_rMTxr12V";
 const PHOTO_BUCKET="mission-photos";
@@ -149,7 +150,7 @@ async function save(){
   const response=await fetch(SUPABASE_URL+"/rest/v1/game_state?on_conflict=id",{method:"POST",headers:{...authHeaders(),"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:"main",state:state,updated_at:new Date().toISOString()})});
   if(!response.ok)throw new Error("HTTP "+response.status);
   lastCloudUpdate=Date.now();setSyncStatus("☁️ Spielstand synchronisiert – auch auf dem anderen Handy.");
-}catch(error){console.error("Supabase Speicherfehler:",error);setSyncStatus("⚠️ Speicherfehler: "+error.message);}
+ }catch(error){setSyncStatus("⚠️ Online-Speichern fehlgeschlagen. Bitte erneut anmelden oder Internet prüfen.");}
 }
 async function signedPhotoUrl(path){
  await ensureFreshSession();
@@ -172,12 +173,12 @@ async function refreshPhotoUrls(){
 async function loadCloud(){
  setSyncStatus("☁️ Lade gemeinsamen Spielstand …");await ensureFreshSession();
  const response=await fetch(SUPABASE_URL+"/rest/v1/game_state?id=eq.main&select=state,updated_at",{headers:authHeaders()});
-if(!response.ok){const detail=await response.text();throw new Error("Datenbankzugriff fehlgeschlagen ("+response.status+"): "+detail);}
+ if(!response.ok){const detail=await response.text();throw new Error("Datenbankzugriff fehlgeschlagen ("+response.status+"): "+detail);}
  const rows=await response.json();
  if(rows.length&&rows[0].state&&Array.isArray(rows[0].state.done)){
-  state={done:rows[0].state.done,photos:Array.isArray(rows[0].state.photos)?rows[0].state.photos:[]};
+  state=normalizeGameState(rows[0].state);
   localStorage.setItem("gth6",JSON.stringify(state));lastCloudUpdate=Date.parse(rows[0].updated_at)||Date.now();
- }else{state=JSON.parse(localStorage.getItem("gth6")||'{"done":[],"photos":[]}');if(!Array.isArray(state.photos))state.photos=[];}
+ }else{state=normalizeGameState(JSON.parse(localStorage.getItem("gth6")||'{"done":[],"photos":[]}'));}
  cloudReady=true;render();await refreshPhotoUrls();
  if(rows.length){setSyncStatus("☁️ Gemeinsamer Spielstand geladen. Änderungen des anderen Handys werden automatisch übernommen.");}
  else{await save();}
@@ -189,7 +190,7 @@ async function refreshCloud(){
   await ensureFreshSession();const response=await fetch(SUPABASE_URL+"/rest/v1/game_state?id=eq.main&select=state,updated_at",{headers:authHeaders()});if(!response.ok)return;
   const rows=await response.json();
   if(rows.length){const stamp=Date.parse(rows[0].updated_at)||0;if(stamp>lastCloudUpdate+1000){
-   state={done:rows[0].state.done||[],photos:Array.isArray(rows[0].state.photos)?rows[0].state.photos:[]};
+   state=normalizeGameState(rows[0].state);
    localStorage.setItem("gth6",JSON.stringify(state));lastCloudUpdate=stamp;await refreshPhotoUrls();setSyncStatus("☁️ Neuer Spielstand vom anderen Handy übernommen.");
   }}
  }catch(error){setSyncStatus("⚠️ Verbindung unterbrochen. Anmeldung wird erneuert …");}
@@ -200,10 +201,35 @@ async function initAuth(){
  catch(e){authSession=null;localStorage.removeItem("gth6_session");}
  showLogin(true);
 }
-function total(){return missions.filter(m=>state.done.includes(m[0])).reduce((a,m)=>a+m[4],0)}
+function normalizeGameState(raw){
+ const value=raw&&typeof raw==="object"?raw:{};
+ return {done:Array.isArray(value.done)?value.done:[],photos:Array.isArray(value.photos)?value.photos:[],totalXp:Number.isFinite(value.totalXp)?value.totalXp:0,heistNumber:Number.isInteger(value.heistNumber)&&value.heistNumber>0?value.heistNumber:1,heists:Array.isArray(value.heists)?value.heists:[]};
+}
+function roundXP(){return missions.filter(m=>state.done.includes(m[0])).reduce((a,m)=>a+m[4],0)}
+function total(){return (state.totalXp||0)+roundXP()}
+function renderHeistArchive(){
+ const archive=document.getElementById("heistArchive");
+ const list=[...(state.heists||[])].reverse();
+ document.getElementById("heistCount").textContent=list.length+" frühere Heists";
+ archive.innerHTML=list.length?list.map(h=>`<div class="archive-item"><strong>HEIST #${String(h.number).padStart(3,"0")}</strong> · ${Number(h.xp)||0} XP<br><span class="muted">Abgeschlossen: ${new Date(h.completedAt).toLocaleString("de-DE")} · ${(h.photos||[]).length} Beweisfoto(s) im Archiv</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${(h.photos||[]).map(p=>photoUrls[p.path]?`<img src="${photoUrls[p.path]}" alt="Beweisfoto aus Heist ${h.number}" style="width:90px;height:72px;object-fit:cover;border-radius:8px">`:"").join("")}</div></div>`).join(""):'<p class="muted" style="font-size:12px">Noch keine abgeschlossenen Heists. Der erste Coup wartet!</p>';
+}
+function startNextHeist(){
+ if(state.done.length!==missions.length)return;
+ const xp=roundXP();
+ const photos=(state.photos||[]).filter(p=>(p.heistNumber||1)===state.heistNumber);
+ const number=state.heistNumber;
+ if(!confirm(`HEIST #${String(number).padStart(3,"0")} abschließen?\n\n${xp} XP werden dauerhaft übernommen. ${(photos||[]).length} Beweisfoto(s) bleiben im Archiv.\n\nDer nächste Heist beginnt mit leeren Aufgaben.`))return;
+ state.heists=Array.isArray(state.heists)?state.heists:[];
+ state.heists.push({number,xp,completedAt:new Date().toISOString(),photos:photos.map(p=>({missionId:p.missionId,path:p.path,emoji:p.emoji,saying:p.saying,createdAt:p.createdAt}))});
+ state.totalXp=(state.totalXp||0)+xp;
+ state.heistNumber=number+1;
+ state.done=[];
+ save();
+ toast(`HEIST #${String(state.heistNumber).padStart(3,"0")} gestartet. Der nächste Coup läuft!`);
+}
 function currentLevel(x){return [...levels].reverse().find(l=>x>=l[1])}
 function photoPanel(missionId){
- const photos=(state.photos||[]).filter(p=>p.missionId===missionId);
+ const photos=(state.photos||[]).filter(p=>p.missionId===missionId&&(p.heistNumber||1)===state.heistNumber);
  const latest=photos[photos.length-1];
  const sayings=["Saubere Arbeit, Boss! 😎","Der Haushalt hat seinen Meister gefunden. 🏆","Nicht nur geredet, sondern geliefert! 💪","Tatort sauber. Täter unbekannt. 🕵️","Kleine Tat, große Entlastung. ❤️","Das glaubt mir sonst keiner! 😂","Mission erfüllt – Respekt, Crew! 🔥"];
  return `<div class="photo-area">
@@ -225,6 +251,9 @@ function render(){
  document.getElementById("nextLevel").textContent=next?(next[1]-x)+" XP bis "+next[0]:"Höchster Rang erreicht!";
  document.getElementById("bar").style.width=(next?Math.min(100,(x-l[1])/(next[1]-l[1])*100):100)+"%";
  document.getElementById("count").textContent=state.done.length+" / "+missions.length+" erledigt";
+ document.getElementById("currentHeist").textContent="HEIST #"+String(state.heistNumber).padStart(3,"0");
+ document.getElementById("heistCompletion").innerHTML=state.done.length===missions.length?`<section class="heist-panel"><div class="eyebrow">COUP ABGESCHLOSSEN · HEIST #${String(state.heistNumber).padStart(3,"0")}</div><h3>🏆 Alle Missionen erledigt!</h3><p>${roundXP()} XP in diesem Heist gesammelt. Die Crew hat geliefert. Eure Beweisfotos bleiben erhalten.</p><button class="btn" onclick="startNextHeist()">🚨 NEUEN HEIST STARTEN</button></section>`:"";
+ renderHeistArchive();
  document.getElementById("filters").innerHTML=categories.map(c=>`<button class="${filter===c?'active':''}" onclick="setFilter('${c}')">${c}</button>`).join("");
  document.getElementById("missions").innerHTML=missions.filter(m=>filter==="Alle"||m[1]===filter).map(m=>{
   const isDone=state.done.includes(m[0]);
@@ -259,7 +288,7 @@ async function uploadMissionPhoto(id){
   const emoji=document.querySelector(`[data-photo-emoji="${id}"]`)?.value||"😎";
   const saying=document.querySelector(`[data-photo-saying="${id}"]`)?.value||"Saubere Arbeit, Boss!";
   state.photos=Array.isArray(state.photos)?state.photos:[];
-  state.photos.push({missionId:id,path:safeName,emoji,saying,createdAt:new Date().toISOString()});
+  state.photos.push({missionId:id,path:safeName,emoji,saying,heistNumber:state.heistNumber,createdAt:new Date().toISOString()});
   await save();
   photoUrls[safeName]=await signedPhotoUrl(safeName);render();
   toast("Beweisfoto erfolgreich hochgeladen! 📸");
@@ -273,7 +302,7 @@ document.getElementById("missions").addEventListener("click",e=>{
 function updateFeedback(x){
  const tiers=[
   {min:0,label:"Noch im Tutorial",title:"Jede Mission zählt.",texts:["Noch ist hier kein Held vom Himmel gefallen. Such dir eine Mission aus und leg los. ❤️","Der Haushalt erledigt sich leider nicht von allein. Aber du kannst heute den Anfang machen.","Kleine Schritte sind auch Schritte. Hauptsache, du wartest nicht darauf, dass dich jemand darum bittet."]},
-  {min:100,label:"Stufe 1 · Lebenszeichen",title:"Du hast heute "+x+" XP erreicht.",texts:["Super, du warst heute nicht ganz nutzlos. 😉","Ein Anfang ist gemacht! Die Couch hat dich heute offenbar nicht vollständig zurückgewonnen.","Das war hilfreich. Und ja: Man darf auch mal selbst sehen, was alles zu tun ist."]},
+  {min:100,label:"Stufe 1 · Lebenszeichen",title:"Du hast insgesamt "+x+" XP erreicht.",texts:["Super, du warst heute nicht ganz nutzlos. 😉","Ein Anfang ist gemacht! Die Couch hat dich heute offenbar nicht vollständig zurückgewonnen.","Das war hilfreich. Und ja: Man darf auch mal selbst sehen, was alles zu tun ist."]},
   {min:400,label:"Stufe 2 · Echte Unterstützung",title:"Ordentlich XP gesammelt!",texts:["Toll! Du warst deiner Frau heute eine echte Hilfe in eurem GEMEINSAMEN Haushalt.","Das war mehr als Alibi-Aufräumen. Du hast Verantwortung übernommen – ganz ohne Einsatzleitung.","Sehr schön! Deine Frau musste heute ein bisschen weniger an alles denken. Genau so ist Teamwork."]},
   {min:800,label:"Stufe 3 · Teamplayer",title:"Jetzt wird's beeindruckend.",texts:["Du hast heute in etwa so viel gemacht wie deine Frau und verstanden, was GEMEINSAMER Haushalt bedeutet. Weiter so! 😏","Das sieht nach echter Partnerschaft aus: nicht helfen, sondern den eigenen Teil selbstverständlich übernehmen.","Heute warst du nicht nur ausführende Kraft, sondern Mit-Verantwortlicher. Deine Crew kann sich auf dich verlassen."]},
   {min:1200,label:"Stufe 4 · Ausnahmezustand",title:"Was ist denn heute mit dir los?!",texts:["Wow, was du heute alles geschafft hast! Du hast ihr nicht nur Aufgaben abgenommen, sondern auch mentalen Druck. Wenn sie spürt, dass sie nicht alles allein stemmen muss, kann sie zur Ruhe kommen, Kraft tanken und klarer denken.","Das ist richtig stark. Du hast nicht nur Arbeit erledigt, sondern mitgedacht und Verantwortung getragen. Genau dadurch wird aus einem Haushalt ein gemeinsames Zuhause. ❤️","Heute hast du gezeigt, wie viel es bedeutet, wenn einer nicht erst gefragt werden muss. Das schafft Freiraum, Entlastung und ein echtes Wir-Gefühl."]}
@@ -284,7 +313,7 @@ function updateFeedback(x){
 function toast(t){let e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2800)}
 const events=["„POLICE RAID! Die Küche muss sauber sein, bevor die Nachbarn Verdacht schöpfen.“","„DOUBLE XP! Heute bringen alle Terrassenmissionen doppelte Anerkennung.“","„WANTED LEVEL 3! Überall liegen Sachen herum. Bring sie zurück an ihren Platz.“","„SUPPLY RUN! Toilettenpapier und Spülmittel sind knapp. Besorg Nachschub.“","„THE NEIGHBOURHOOD! Besuch ist im Anmarsch. Mach den Eingangsbereich vorzeigbar.“","„BOSS, die Wäsche hat Verstärkung gerufen. Greif ein!“"];
 function newEvent(){document.getElementById("event").textContent=events[Math.floor(Math.random()*events.length)]}
-function resetGame(){if(confirm("Wirklich einen neuen Spieltag starten? Dein aktueller Fortschritt wird zurückgesetzt.")){state={done:[],photos:[]};save();toast("Neuer Spieltag gestartet.")}}
+
 function exportSave(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gth6-spielstand.json";a.click();URL.revokeObjectURL(a.href)}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 render();initAuth();
