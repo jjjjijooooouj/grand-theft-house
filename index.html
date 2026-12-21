@@ -40,7 +40,7 @@ label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:5
 .photo-preview{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:11px;margin-top:10px;border:1px solid #51445d}
 .photo-caption{font-size:13px;margin:7px 0 0;color:#f5d6e8}
 .photo-note{font-size:10px;color:var(--muted);margin:5px 0 0}
-.heist-panel{margin:14px 0;padding:16px;border:1px solid #a34b85;border-radius:17px;background:linear-gradient(130deg,#39203d,#202c3b)}.heist-panel h3{margin:0 0 6px}.heist-panel p{margin:5px 0 12px;color:#e3d8e8;font-size:13px}.heist-panel .btn{width:100%;white-space:normal}.archive-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.archive-item:last-child{border:0}
+.heist-panel{margin:14px 0;padding:16px;border:1px solid #a34b85;border-radius:17px;background:linear-gradient(130deg,#39203d,#202c3b)}.heist-panel h3{margin:0 0 6px}.heist-panel p{margin:5px 0 12px;color:#e3d8e8;font-size:13px}.heist-panel .btn{width:100%;white-space:normal}.heist-progress{margin:0 0 12px;padding:12px 13px;background:linear-gradient(145deg,var(--panel),#171622);border:1px solid var(--line);border-radius:14px}.heist-progress-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}.heist-progress-top strong{color:var(--cyan)}.heist-progress .progress{margin-top:9px}.heist-remaining{margin:7px 0 0;color:var(--muted);font-size:11px}.archive-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.archive-item:last-child{border:0}
 @media(min-width:600px){main{padding-left:20px;padding-right:20px}.stats{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -74,6 +74,7 @@ label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:5
  </div>
  <div class="muted" id="nextLevel">Noch 300 XP bis Dishwasher</div><div class="progress"><i id="bar"></i></div>
  <div class="sectionhead"><h3>🎯 Missionsboard</h3><div class="row"><span class="pill" id="currentHeist">HEIST #001</span><span class="pill" id="count">0 / 14 erledigt</span></div></div>
+ <section class="heist-progress" aria-live="polite"><div class="heist-progress-top"><span>FORTSCHRITT DIESES HEISTS</span><strong id="heistProgressText">0 / 14 · 0 %</strong></div><div class="progress"><i id="heistProgressBar"></i></div><p class="heist-remaining" id="heistRemaining">Noch 14 Missionen bis zum nächsten Heist.</p></section>
  <div class="filters" id="filters"></div><div id="missions"></div>
  <div id="heistCompletion"></div>
  <div class="sectionhead"><h3>🗂️ Heist-Archiv</h3><span class="pill" id="heistCount">0 frühere Heists</span></div><section class="card" id="heistArchive"><p class="muted" style="font-size:12px">Hier bleiben abgeschlossene Heists und ihre Beweisfotos vermerkt.</p></section>
@@ -250,7 +251,12 @@ function render(){
  document.getElementById("xp").textContent=x+" XP";document.getElementById("level").textContent=l[0];updateFeedback(x);
  document.getElementById("nextLevel").textContent=next?(next[1]-x)+" XP bis "+next[0]:"Höchster Rang erreicht!";
  document.getElementById("bar").style.width=(next?Math.min(100,(x-l[1])/(next[1]-l[1])*100):100)+"%";
- document.getElementById("count").textContent=state.done.length+" / "+missions.length+" erledigt";
+ const completedCount=Math.min(state.done.length,missions.length);
+ const heistPercent=Math.round(completedCount/missions.length*100);
+ document.getElementById("count").textContent=completedCount+" / "+missions.length+" erledigt";
+ document.getElementById("heistProgressText").textContent=completedCount+" / "+missions.length+" · "+heistPercent+" %";
+ document.getElementById("heistProgressBar").style.width=heistPercent+"%";
+ document.getElementById("heistRemaining").textContent=completedCount===missions.length?"Alle Missionen erledigt – der nächste Heist kann gestartet werden!":"Noch "+(missions.length-completedCount)+" Missionen bis zum nächsten Heist.";
  document.getElementById("currentHeist").textContent="HEIST #"+String(state.heistNumber).padStart(3,"0");
  document.getElementById("heistCompletion").innerHTML=state.done.length===missions.length?`<section class="heist-panel"><div class="eyebrow">COUP ABGESCHLOSSEN · HEIST #${String(state.heistNumber).padStart(3,"0")}</div><h3>🏆 Alle Missionen erledigt!</h3><p>${roundXP()} XP in diesem Heist gesammelt. Die Crew hat geliefert. Eure Beweisfotos bleiben erhalten.</p><button class="btn" onclick="startNextHeist()">🚨 NEUEN HEIST STARTEN</button></section>`:"";
  renderHeistArchive();
