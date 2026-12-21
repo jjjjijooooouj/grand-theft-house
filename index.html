@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
-<head>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+ <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111018">
@@ -45,6 +46,10 @@ label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:5
    <input id="loginEmail" type="email" autocomplete="username" required placeholder="E-Mail-Adresse">
    <label for="loginPassword">Passwort</label>
    <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Passwort">
+<div class="cf-turnstile"
+     data-sitekey="0x4AAAAAAG6Uzpl5p9koOQZL"
+     data-callback="onTurnstileSuccess"
+     data-expired-callback="onTurnstileExpired"></div>
    <button class="btn" type="submit" style="width:100%">Anmelden</button>
   </form>
   <p id="loginError" role="alert"></p>
@@ -109,6 +114,7 @@ let state=JSON.parse(localStorage.getItem("gth6")||'{"done":[]}'),filter="Alle";
 const SUPABASE_URL="https://hiprbvxxkoqdwruofiyd.supabase.co";
 const SUPABASE_KEY="sb_publishable_jXibnhiBF7lZmLPJuAEGsA_rMTxr12V";
 let cloudReady=false, lastCloudUpdate=0, authSession=null, refreshTimer=null;
+ 
 function setSyncStatus(message){const el=document.getElementById("syncStatus");if(el)el.textContent=message;}
 function showLogin(show){document.getElementById("loginGate").style.display=show?"flex":"none";document.querySelector("header").style.display=show?"none":"block";document.querySelector("main").style.display=show?"none":"block";}
 function authHeaders(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+authSession.access_token,"Content-Type":"application/json"};}
@@ -119,7 +125,11 @@ async function refreshSession(){
 }
 async function ensureFreshSession(){if(!authSession)throw new Error("Nicht angemeldet.");if(Date.now()>(authSession.expires_at||0)*1000-60000)await refreshSession();}
 async function signIn(email,password){
- const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+ const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({
+  email,
+  password,
+  gotrue_meta_security:{captcha_token:captchaToken}
+})});
  const data=await r.json();if(!r.ok)throw new Error(data.msg||data.message||data.error_description||"Anmeldung fehlgeschlagen.");
  authSession=data; if(!authSession.expires_at)authSession.expires_at=Math.floor(Date.now()/1000)+(authSession.expires_in||3600);
  localStorage.setItem("gth6_session",JSON.stringify(authSession));
@@ -130,9 +140,10 @@ async function logout(){
 }
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="Anmeldung läuft …";document.getElementById("loginError").textContent="";
- try{await signIn(document.getElementById("loginEmail").value.trim(),document.getElementById("loginPassword").value);await startApp();}
+ try
+ {if(!captchaToken) throw new Error("Bitte bestätige zuerst die Sicherheitsprüfung.");await signIn(document.getElementById("loginEmail").value.trim(),document.getElementById("loginPassword").value);await startApp();}
  catch(err){document.getElementById("loginError").textContent=err.message||"Anmeldung fehlgeschlagen.";}
- finally{btn.disabled=false;btn.textContent="Anmelden";}
+finally{btn.disabled=false;btn.textContent="Anmelden";captchaToken="";if(window.turnstile)window.turnstile.reset();}
 });
 async function save(){
  localStorage.setItem("gth6",JSON.stringify(state));render();
