@@ -172,7 +172,7 @@ async function refreshPhotoUrls(){
 async function loadCloud(){
  setSyncStatus("☁️ Lade gemeinsamen Spielstand …");await ensureFreshSession();
  const response=await fetch(SUPABASE_URL+"/rest/v1/game_state?id=eq.main&select=state,updated_at",{headers:authHeaders()});
- if(!response.ok)throw new Error("Datenbankzugriff fehlgeschlagen ("+response.status+"). Prüfe die Tabellenrichtlinie.");
+if(!response.ok){const detail=await response.text();throw new Error("Datenbankzugriff fehlgeschlagen ("+response.status+"): "+detail);}
  const rows=await response.json();
  if(rows.length&&rows[0].state&&Array.isArray(rows[0].state.done)){
   state={done:rows[0].state.done,photos:Array.isArray(rows[0].state.photos)?rows[0].state.photos:[]};
