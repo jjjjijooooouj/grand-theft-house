@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111018">\n<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111018">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GTH VI">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,33 +25,51 @@ main{max-width:760px;margin:auto;padding:0 14px 40px}.hero{background:linear-gra
 input[type=text],input[type=number]{background:#100f18;border:1px solid var(--line);border-radius:10px;padding:11px;color:white;width:100%;margin:5px 0 10px}
 label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#29243a;border:1px solid #65516d;padding:11px 16px;border-radius:12px;box-shadow:0 8px 25px #0008;display:none;z-index:5}
 @media(min-width:600px){main{padding-left:20px;padding-right:20px}.stats{grid-template-columns:repeat(3,1fr)}}
+
+#loginGate{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 80% -10%,#51234e 0,transparent 42%),#100f18;display:flex;align-items:center;justify-content:center;padding:22px}
+#loginPanel{width:min(100%,420px);background:#1b1926;border:1px solid #63415f;border-radius:20px;padding:22px;box-shadow:0 12px 35px #0008}
+#loginPanel h2{margin:0 0 8px}#loginPanel p{color:#aaa5ba;font-size:13px;line-height:1.5}
+#loginPanel input{display:block;width:100%;margin:7px 0 14px;padding:13px;background:#100f18;border:1px solid #393448;border-radius:10px;color:white;font-size:16px}
+#loginError{color:#ff9ac4;min-height:20px;font-size:13px}
+#logoutBtn{margin-top:8px}
 </style>
 </head>
 <body>
+<div id="loginGate">
+ <section id="loginPanel">
+  <div class="eyebrow">VICE CITY • CREW ACCESS</div>
+  <h2>Nur für eure Crew 🔐</h2>
+  <p>Meldet euch mit eurem gemeinsamen Account an. Beide Handys verwenden dieselbe E-Mail-Adresse und dasselbe Passwort.</p>
+  <form id="loginForm">
+   <label for="loginEmail">E-Mail-Adresse</label>
+   <input id="loginEmail" type="email" autocomplete="username" required placeholder="E-Mail-Adresse">
+   <label for="loginPassword">Passwort</label>
+   <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Passwort">
+   <button class="btn" type="submit" style="width:100%">Anmelden</button>
+  </form>
+  <p id="loginError" role="alert"></p>
+ </section>
+</div>
 <header>
  <div class="eyebrow">VICE CITY • HOME DISTRICT</div>
  <div class="brand">GRAND THEFT<br><span>HOUSE VI</span></div>
  <div class="sub">Dein Zuhause. Deine Crew. Deine Missionen.</div>
 </header>
 <main>
- <section class="hero"><h2>„Die Stadt schläft nicht. Der Haushalt auch nicht.“</h2><p>Boss, die Küche braucht dich. Die Wäsche plant einen Aufstand. Übernimm das Revier und kassiere XP.</p></section>
+ <section class="hero"><h2>„Die Stadt schläft nicht. Der Haushalt auch nicht.“</h2><p>Boss, die Küche braucht dich. Die Wäsche plant einen Aufstand. Übernimm das Revier und sammle XP.</p></section>
  <div class="stats">
   <div class="stat"><small>ERFAHRUNG</small><strong class="xp" id="xp">0 XP</strong></div>
   <div class="stat"><small>RANG</small><strong id="level" style="font-size:17px">Street Rookie</strong></div>
-  <div class="stat"><small>VIRTUELLE KOHLE</small><strong class="cash" id="cash">$0</strong></div>
  </div>
  <div class="muted" id="nextLevel">Noch 300 XP bis Dishwasher</div><div class="progress"><i id="bar"></i></div>
  <div class="sectionhead"><h3>🎯 Missionsboard</h3><span class="pill" id="count">0 / 14 erledigt</span></div>
  <div class="filters" id="filters"></div>
  <div id="missions"></div>
- <div class="sectionhead"><h3>🏆 Belohnungen</h3><span class="pill">DEALER'S CHOICE</span></div>
- <section class="card">
-  <div class="rewardrow"><span>300 XP · Lieblingssnack</span><b>ROOKIE DEAL</b></div>
-  <div class="rewardrow"><span>700 XP · Eine Stunde Gaming</span><b>STREET DEAL</b></div>
-  <div class="rewardrow"><span>1.200 XP · Lieblingsessen</span><b>VIP DEAL</b></div>
-  <div class="rewardrow"><span>1.800 XP · Freier Abend</span><b>HIGH ROLLER</b></div>
-  <div class="rewardrow"><span>2.500 XP · Überraschung</span><b>BOSS DEAL</b></div>
-  <div class="rewardrow"><span>3.500 XP · Boss-Level-Belohnung</span><b>LEGEND</b></div>
+ <div class="sectionhead"><h3>💬 Tagesfeedback</h3><span class="pill">RADIO DER REALITÄT</span></div>
+ <section class="card feedback" aria-live="polite">
+  <div class="muted" id="feedbackLevel">Noch kein Einsatz verbucht</div>
+  <h3 id="feedbackTitle">Jede Mission zählt.</h3>
+  <p id="feedbackText">Der Haushalt ist Teamarbeit. Fang klein an – und übernimm Verantwortung, ohne dass jemand dich daran erinnern muss. ❤️</p>
  </section>
  <div class="sectionhead"><h3>📡 Zufallsereignis</h3><span class="pill">RADIO VICE CITY</span></div>
  <section class="card">
@@ -59,10 +78,12 @@ label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:5
  </section>
  <div class="sectionhead"><h3>⚙️ Spielstand</h3></div>
  <section class="card">
-  <p class="muted" style="font-size:12px">Der Fortschritt wird auf diesem Gerät gespeichert. Für ein gemeinsames Konto auf mehreren Handys wäre später eine Online-Version nötig.</p>
+  <p class="muted" style="font-size:12px">Euer Spielstand wird online gespeichert und auf beiden Handys geteilt.</p>
+  <p id="syncStatus" class="muted" style="font-size:12px">☁️ Verbindung wird hergestellt …</p>
   <div class="row"><button class="btn secondary" onclick="exportSave()">Spielstand exportieren</button><button class="btn secondary" onclick="resetGame()">Neuen Spieltag starten</button></div>
  </section>
- <footer>GRAND THEFT HOUSE VI · HOME DISTRICT<br>Keine halben Sachen, Gangster. 😎</footer>
+ <button class="btn secondary" id="logoutBtn" onclick="logout()">Abmelden</button>
+ <footer>GRAND THEFT HOUSE VI · HOME DISTRICT<br>Gemeinsamer Haushalt. Gemeinsame Verantwortung. 😎</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -84,13 +105,77 @@ const missions=[
 ];
 const categories=["Alle","Kitchen District","Living District","San Andreas Spa","Terrace Territory","Special Operations"];
 const levels=[["Street Rookie",0],["Dishwasher",300],["House Hustler",700],["Vice City Soldier",1200],["Cleaning Specialist",1800],["Underworld Boss",2500],["Vice City Legend",3500]];
-let state=JSON.parse(localStorage.getItem("gth6")||'{"done":[],"cash":0}'),filter="Alle";
-function save(){localStorage.setItem("gth6",JSON.stringify(state));render()}
+let state=JSON.parse(localStorage.getItem("gth6")||'{"done":[]}'),filter="Alle";
+const SUPABASE_URL="https://hiprbvxxkoqdwruofiyd.supabase.co";
+const SUPABASE_KEY="sb_publishable_jXibnhiBF7lZmLPJuAEGsA_rMTxr12V";
+let cloudReady=false, lastCloudUpdate=0, authSession=null, refreshTimer=null;
+function setSyncStatus(message){const el=document.getElementById("syncStatus");if(el)el.textContent=message;}
+function showLogin(show){document.getElementById("loginGate").style.display=show?"flex":"none";document.querySelector("header").style.display=show?"none":"block";document.querySelector("main").style.display=show?"none":"block";}
+function authHeaders(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+authSession.access_token,"Content-Type":"application/json"};}
+async function refreshSession(){
+ const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:authSession.refresh_token})});
+ if(!r.ok)throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+ authSession=await r.json();localStorage.setItem("gth6_session",JSON.stringify(authSession));
+}
+async function ensureFreshSession(){if(!authSession)throw new Error("Nicht angemeldet.");if(Date.now()>(authSession.expires_at||0)*1000-60000)await refreshSession();}
+async function signIn(email,password){
+ const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+ const data=await r.json();if(!r.ok)throw new Error(data.msg||data.message||data.error_description||"Anmeldung fehlgeschlagen.");
+ authSession=data; if(!authSession.expires_at)authSession.expires_at=Math.floor(Date.now()/1000)+(authSession.expires_in||3600);
+ localStorage.setItem("gth6_session",JSON.stringify(authSession));
+}
+async function logout(){
+ try{if(authSession)await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:authHeaders()});}catch(e){}
+ authSession=null;cloudReady=false;localStorage.removeItem("gth6_session");if(refreshTimer)clearInterval(refreshTimer);showLogin(true);document.getElementById("loginError").textContent="";
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="Anmeldung läuft …";document.getElementById("loginError").textContent="";
+ try{await signIn(document.getElementById("loginEmail").value.trim(),document.getElementById("loginPassword").value);await startApp();}
+ catch(err){document.getElementById("loginError").textContent=err.message||"Anmeldung fehlgeschlagen.";}
+ finally{btn.disabled=false;btn.textContent="Anmelden";}
+});
+async function save(){
+ localStorage.setItem("gth6",JSON.stringify(state));render();
+ if(!cloudReady){setSyncStatus("☁️ Noch nicht online verbunden – lokal zwischengespeichert.");return;}
+ try{
+  await ensureFreshSession();
+  const response=await fetch(SUPABASE_URL+"/rest/v1/game_state?on_conflict=id",{method:"POST",headers:{...authHeaders(),"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:"main",state:state,updated_at:new Date().toISOString()})});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  lastCloudUpdate=Date.now();setSyncStatus("☁️ Spielstand synchronisiert – auch auf dem anderen Handy.");
+ }catch(error){setSyncStatus("⚠️ Online-Speichern fehlgeschlagen. Bitte erneut anmelden oder Internet prüfen.");}
+}
+async function loadCloud(){
+ setSyncStatus("☁️ Lade gemeinsamen Spielstand …");await ensureFreshSession();
+ const response=await fetch(SUPABASE_URL+"/rest/v1/game_state?id=eq.main&select=state,updated_at",{headers:authHeaders()});
+ if(!response.ok)throw new Error("Datenbankzugriff fehlgeschlagen ("+response.status+"). Prüfe die Tabellenrichtlinie.");
+ const rows=await response.json();
+ if(rows.length&&rows[0].state&&Array.isArray(rows[0].state.done)){state={done:rows[0].state.done};localStorage.setItem("gth6",JSON.stringify(state));lastCloudUpdate=Date.parse(rows[0].updated_at)||Date.now();}
+ else{state=JSON.parse(localStorage.getItem("gth6")||'{"done":[]}');}
+ cloudReady=true;render();
+ if(rows.length){setSyncStatus("☁️ Gemeinsamer Spielstand geladen. Änderungen des anderen Handys werden automatisch übernommen.");}
+ else{await save();}
+ if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(refreshCloud,5000);
+}
+async function refreshCloud(){
+ if(!cloudReady||document.hidden)return;
+ try{await ensureFreshSession();const response=await fetch(SUPABASE_URL+"/rest/v1/game_state?id=eq.main&select=state,updated_at",{headers:authHeaders()});if(!response.ok)return;const rows=await response.json();
+ if(rows.length){const stamp=Date.parse(rows[0].updated_at)||0;if(stamp>lastCloudUpdate+1000){state={done:rows[0].state.done||[]};localStorage.setItem("gth6",JSON.stringify(state));lastCloudUpdate=stamp;render();setSyncStatus("☁️ Neuer Spielstand vom anderen Handy übernommen.");}}
+ }catch(error){setSyncStatus("⚠️ Verbindung unterbrochen. Anmeldung wird erneuert …");}
+}
+async function startApp(){
+ showLogin(false);render();
+ try{await loadCloud();}catch(err){cloudReady=false;setSyncStatus("⚠️ "+err.message);}
+}
+async function initAuth(){
+ try{const saved=localStorage.getItem("gth6_session");if(saved){authSession=JSON.parse(saved);await ensureFreshSession();await startApp();return;}}
+ catch(e){authSession=null;localStorage.removeItem("gth6_session");}
+ showLogin(true);
+}
 function total(){return missions.filter(m=>state.done.includes(m[0])).reduce((a,m)=>a+m[4],0)}
 function currentLevel(x){return [...levels].reverse().find(l=>x>=l[1])}
 function render(){
  let x=total(),l=currentLevel(x),next=levels.find(a=>a[1]>x);
- document.getElementById("xp").textContent=x+" XP";document.getElementById("level").textContent=l[0];document.getElementById("cash").textContent="$"+(state.cash||0);
+ document.getElementById("xp").textContent=x+" XP";document.getElementById("level").textContent=l[0];updateFeedback(x);
  document.getElementById("nextLevel").textContent=next?(next[1]-x)+" XP bis "+next[0]:"Höchster Rang erreicht!";
  document.getElementById("bar").style.width=(next?Math.min(100,(x-l[1])/(next[1]-l[1])*100):100)+"%";
  document.getElementById("count").textContent=state.done.length+" / "+missions.length+" erledigt";
@@ -98,13 +183,27 @@ function render(){
  document.getElementById("missions").innerHTML=missions.filter(m=>filter==="Alle"||m[1]===filter).map(m=>`<article class="card mission ${state.done.includes(m[0])?'done':''}"><input type="checkbox" ${state.done.includes(m[0])?'checked':''} onchange="toggle(${m[0]})" aria-label="Mission erledigt"><div class="details"><h4>${m[2]}</h4><p>${m[3]}</p><div class="meta"><span class="tag">${m[1]}</span><span class="tag ${m[5]==='Boss'?'boss':''}">${m[5]}</span><span class="reward">+${m[4]} XP</span></div></div></article>`).join("");
 }
 function setFilter(c){filter=c;render()}
-function toggle(id){if(state.done.includes(id)){state.done=state.done.filter(x=>x!==id);toast("Mission zurückgesetzt.")}else{state.done.push(id);let m=missions.find(x=>x[0]===id);state.cash=(state.cash||0)+Math.round(m[4]/10);toast("Mission abgeschlossen! +"+m[4]+" XP. Saubere Arbeit, Boss.");}save()}
+function toggle(id){if(state.done.includes(id)){state.done=state.done.filter(x=>x!==id);toast("Mission zurückgesetzt.")}else{state.done.push(id);let m=missions.find(x=>x[0]===id);toast("Mission abgeschlossen! +"+m[4]+" XP. Saubere Arbeit, Boss.");}save()}
+function updateFeedback(x){
+ const tiers = [
+  {min:0,label:"Noch im Tutorial",title:"Jede Mission zählt.",texts:["Noch ist hier kein Held vom Himmel gefallen. Such dir eine Mission aus und leg los. ❤️","Der Haushalt erledigt sich leider nicht von allein. Aber du kannst heute den Anfang machen.","Kleine Schritte sind auch Schritte. Hauptsache, du wartest nicht darauf, dass dich jemand darum bittet."]},
+  {min:100,label:"Stufe 1 · Lebenszeichen",title:"Du hast heute "+x+" XP erreicht.",texts:["Super, du warst heute nicht ganz nutzlos. 😉","Ein Anfang ist gemacht! Die Couch hat dich heute offenbar nicht vollständig zurückgewonnen.","Das war hilfreich. Und ja: Man darf auch mal selbst sehen, was alles zu tun ist."]},
+  {min:400,label:"Stufe 2 · Echte Unterstützung",title:"Ordentlich XP gesammelt!",texts:["Toll! Du warst deiner Frau heute eine echte Hilfe in eurem GEMEINSAMEN Haushalt.","Das war mehr als Alibi-Aufräumen. Du hast Verantwortung übernommen – ganz ohne Einsatzleitung.","Sehr schön! Deine Frau musste heute ein bisschen weniger an alles denken. Genau so geht Teamwork."]},
+  {min:800,label:"Stufe 3 · Teamplayer",title:"Jetzt wird's beeindruckend.",texts:["Du hast heute in etwa so viel gemacht wie deine Frau und verstanden, was GEMEINSAMER Haushalt bedeutet. Weiter so! 😏","Das sieht nach echter Partnerschaft aus: nicht helfen, sondern den eigenen Teil selbstverständlich übernehmen.","Heute warst du nicht nur ausführende Kraft, sondern Mit-Verantwortlicher. Deine Crew kann sich auf dich verlassen."]},
+  {min:1200,label:"Stufe 4 · Ausnahmezustand",title:"Was ist denn heute mit dir los?!",texts:["Wow, was du heute alles geschafft hast! Du hast ihr nicht nur Aufgaben abgenommen, sondern auch mentalen Druck. Wenn sie spürt, dass sie nicht alles allein stemmen muss, kann sie zur Ruhe kommen, Kraft tanken und klarer denken.","Das ist richtig stark. Du hast nicht nur Arbeit erledigt, sondern mitgedacht und Verantwortung getragen. Genau dadurch wird aus einem Haushalt ein gemeinsames Zuhause. ❤️","Heute hast du gezeigt, wie viel es bedeutet, wenn einer nicht erst gefragt werden muss. Das schafft Freiraum, Entlastung und ein echtes Wir-Gefühl."]}
+ ];
+ const t=[...tiers].reverse().find(a=>x>=a.min)||tiers[0];
+ document.getElementById("feedbackLevel").textContent=t.label;
+ document.getElementById("feedbackTitle").textContent=t.title;
+ document.getElementById("feedbackText").textContent=t.texts[Math.floor(Math.random()*t.texts.length)];
+}
 function toast(t){let e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2400)}
 const events=["„POLICE RAID! Die Küche muss sauber sein, bevor die Nachbarn Verdacht schöpfen.“","„DOUBLE XP! Heute bringen alle Terrassenmissionen doppelte Anerkennung.“","„WANTED LEVEL 3! Überall liegen Sachen herum. Bring sie zurück an ihren Platz.“","„SUPPLY RUN! Toilettenpapier und Spülmittel sind knapp. Besorg Nachschub.“","„THE NEIGHBOURHOOD! Besuch ist im Anmarsch. Mach den Eingangsbereich vorzeigbar.“","„BOSS, die Wäsche hat Verstärkung gerufen. Greif ein!“"];
 function newEvent(){document.getElementById("event").textContent=events[Math.floor(Math.random()*events.length)]}
-function resetGame(){if(confirm("Wirklich einen neuen Spieltag starten? Dein aktueller Fortschritt wird zurückgesetzt.")){state={done:[],cash:0};save();toast("Neuer Spieltag gestartet.")}}
+function resetGame(){if(confirm("Wirklich einen neuen Spieltag starten? Dein aktueller Fortschritt wird zurückgesetzt.")){state={done:[]};save();toast("Neuer Spieltag gestartet.")}}
 function exportSave(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gth6-spielstand.json";a.click();URL.revokeObjectURL(a.href)}
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 render();
+initAuth();
 </script>
 </body></html>

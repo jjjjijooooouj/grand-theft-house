@@ -1,16 +1,23 @@
-GRAND THEFT HOUSE VI – iPhone-Version
+GRAND THEFT HOUSE VI – gemeinsame, geschuetzte Online-Version
 
-Die App ist eine Web-App (PWA) und kann auf dem iPhone zum Home-Bildschirm hinzugefügt werden.
+Dateien in das GitHub-Repository grand-theft-house hochladen und die
+bestehenden Dateien index.html, sw.js, manifest.webmanifest und
+apple-touch-icon.png ersetzen.
 
-WICHTIG:
-Die Dateien müssen zuerst auf einem HTTPS-Webspace bereitgestellt werden. Eine ZIP-Datei lässt sich nicht direkt als iPhone-App installieren.
+Die App verlangt jetzt eine Anmeldung mit dem gemeinsamen Supabase-Account.
+Beide Handys verwenden dieselbe E-Mail-Adresse und dasselbe Passwort.
+Der Spielstand wird online gespeichert und auf beiden Handys geteilt.
 
-Installation auf dem iPhone:
-1. Den veröffentlichten HTTPS-Link in Safari öffnen (nicht in einem In-App-Browser).
-2. Unten auf „Teilen“ tippen.
-3. „Zum Home-Bildschirm“ auswählen.
-4. Falls angeboten, „Als Web-App öffnen“ aktiviert lassen.
-5. „Hinzufügen“ antippen.
+WICHTIG: Vor dem Einsatz muss in Supabase die bisherige anonyme Tabellen-
+richtlinie entfernt und durch die unten angegebene authenticated-Richtlinie
+ersetzt werden. Sonst ist die Datenbank weiterhin oeffentlich erreichbar.
 
-Der Spielstand wird lokal in Safari bzw. der installierten Web-App auf diesem iPhone gespeichert.
-Er wird nicht automatisch mit dem Android-Handy synchronisiert.
+SQL in Supabase SQL Editor ausfuehren:
+
+drop policy if exists "Allow shared game access" on public.game_state;
+create policy "Authenticated shared game access"
+on public.game_state for all to authenticated
+using (true) with check (true);
+
+Auf dem iPhone: Website in Safari oeffnen, Teilen -> Zum Home-Bildschirm.
+Auf Android: Website in Chrome oeffnen, Menue -> Installieren / Zum Startbildschirm.
