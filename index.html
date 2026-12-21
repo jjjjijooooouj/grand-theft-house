@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
+<head>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
- <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111018">
@@ -114,6 +114,15 @@ let state=JSON.parse(localStorage.getItem("gth6")||'{"done":[]}'),filter="Alle";
 const SUPABASE_URL="https://hiprbvxxkoqdwruofiyd.supabase.co";
 const SUPABASE_KEY="sb_publishable_jXibnhiBF7lZmLPJuAEGsA_rMTxr12V";
 let cloudReady=false, lastCloudUpdate=0, authSession=null, refreshTimer=null;
+let captchaToken = "";
+
+window.onTurnstileSuccess = function(token) {
+  captchaToken = token;
+};
+
+window.onTurnstileExpired = function() {
+  captchaToken = "";
+};
  
 function setSyncStatus(message){const el=document.getElementById("syncStatus");if(el)el.textContent=message;}
 function showLogin(show){document.getElementById("loginGate").style.display=show?"flex":"none";document.querySelector("header").style.display=show?"none":"block";document.querySelector("main").style.display=show?"none":"block";}
