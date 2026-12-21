@@ -95,6 +95,11 @@ label{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:5
   <div class="weekly-head"><div><div class="eyebrow">VICE CITY POLICE DATABASE</div><h2 id="weeklyTitle">⭐ WEEKLY WANTED</h2></div><button class="btn secondary" onclick="closeWeeklyRanking()">✕ Schließen</button></div>
   <p class="muted" id="weeklyPeriod" style="font-size:12px;margin:0"></p>
   <div class="weekly-summary"><div class="weekly-tile"><small>WOCHEN-XP</small><strong id="weeklyXpNow">0</strong></div><div class="weekly-tile"><small>MISSIONEN</small><strong id="weeklyMissionsNow">0</strong></div><div class="weekly-tile"><small>WANTED-LEVEL</small><strong class="wanted-stars" id="weeklyStarsNow">☆☆☆☆☆</strong></div></div>
+<div id="weeklyWantedPhoto" style="display:none;text-align:center;margin:14px 0;padding:12px;background:#30203f;border:1px solid #ff4d9d;border-radius:15px">
+<strong style="color:#ff9ac4">🚨 POLIZEILICH GESUCHT 🚨</strong>
+<p style="font-size:12px;color:#ddd5e8">Diese Wochenleistung steht unter besonderer Beobachtung!</p>
+<img id="weeklyWantedImage" alt="Weekly Wanted Fahndungsfoto" style="width:100%;max-width:320px;max-height:300px;object-fit:contain;border-radius:12px">
+</div>
   <div class="card" style="margin-top:8px"><strong>📈 Vergleich zur Vorwoche</strong><p id="weeklyCompare" class="weekly-note">Deine erste Woche im Ranking beginnt!</p></div>
   <div class="sectionhead"><h3>🏆 Wochenarchiv</h3><span class="pill" id="weeklyArchiveCount">0 Wochen</span></div>
   <div id="weeklyArchive"></div>
@@ -339,7 +344,29 @@ document.getElementById("missions").addEventListener("click",e=>{
  const button=e.target.closest("[data-upload-photo]");
  if(button)uploadMissionPhoto(Number(button.dataset.uploadPhoto));
 });
-function openWeeklyRanking(){renderWeeklyRanking();document.getElementById("weeklyModal").style.display="flex"}
+async function openWeeklyRanking(){
+ renderWeeklyRanking();
+ document.getElementById("weeklyModal").style.display="flex";
+ const photoBox=document.getElementById("weeklyWantedPhoto");
+ const photo=document.getElementById("weeklyWantedImage");
+ const stars=weekStars(state.weekXp||0);
+
+ if(stars===1){
+  photoBox.style.display="block";
+  photo.src="";
+  try{
+   const imageUrl=await signedPhotoUrl("mission-2/1797851639972-3gk1qss.png");
+photo.onload=()=>{photoBox.style.display="block";};
+photo.onerror=()=>{photoBox.style.display="none";};
+photo.src=imageUrl;
+  }catch(error){
+   console.warn("Fahndungsfoto konnte nicht geladen werden:",error);
+  }
+ }else{
+  photoBox.style.display="none";
+  photo.src="";
+ }
+}
 function closeWeeklyRanking(){document.getElementById("weeklyModal").style.display="none"}
 function renderWeeklyRanking(){
  const weeks=[...(state.weeks||[])].sort((a,b)=>String(b.start).localeCompare(String(a.start)));
