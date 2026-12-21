@@ -149,7 +149,7 @@ async function save(){
   const response=await fetch(SUPABASE_URL+"/rest/v1/game_state?on_conflict=id",{method:"POST",headers:{...authHeaders(),"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:"main",state:state,updated_at:new Date().toISOString()})});
   if(!response.ok)throw new Error("HTTP "+response.status);
   lastCloudUpdate=Date.now();setSyncStatus("☁️ Spielstand synchronisiert – auch auf dem anderen Handy.");
- }catch(error){setSyncStatus("⚠️ Online-Speichern fehlgeschlagen. Bitte erneut anmelden oder Internet prüfen.");}
+}catch(error){console.error("Supabase Speicherfehler:",error);setSyncStatus("⚠️ Speicherfehler: "+error.message);}
 }
 async function signedPhotoUrl(path){
  await ensureFreshSession();
